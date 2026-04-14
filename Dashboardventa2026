@@ -1,0 +1,47 @@
+%%writefile app.py
+
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(layout='wide')
+
+st.title('Dashboard de Ventas de Sucursales en USA')
+
+# Cargar los datos
+@st.cache_data
+def load_data():
+    df = pd.read_excel('/content/SalidaVentas.xlsx')
+    return df
+
+df = load_data()
+
+st.subheader('Datos Brutos de Ventas')
+st.dataframe(df.head())
+
+st.markdown('---')
+
+st.subheader('Métricas Clave')
+
+# Calcular métricas clave
+total_sales = df['Sales'].sum()
+total_profit = df['Profit'].sum()
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric(label='Ventas Totales', value=f'${total_sales:,.2f}')
+
+with col2:
+    st.metric(label='Beneficio Total', value=f'${total_profit:,.2f}')
+
+st.markdown('---')
+
+st.subheader('Análisis por Región')
+sales_by_region = df.groupby('Region')['Sales'].sum().reset_index()
+profit_by_region = df.groupby('Region')['Profit'].sum().reset_index()
+
+st.write('Ventas por Región:')
+st.bar_chart(sales_by_region.set_index('Region'))
+
+st.write('Beneficio por Región:')
+st.bar_chart(profit_by_region.set_index('Region'))
